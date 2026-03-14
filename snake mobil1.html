@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Snake Mobile</title>
+
+<style>
+
+body{
+background:#0f172a;
+color:white;
+text-align:center;
+font-family:Arial;
+}
+
+canvas{
+background:#020617;
+border:3px solid #22c55e;
+margin-top:20px;
+width:90vw;
+max-width:400px;
+height:auto;
+}
+
+button{
+padding:12px;
+margin:5px;
+font-size:22px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+}
+
+#controls{
+margin-top:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>🐍 Snake</h1>
+
+<p>Score : <span id="score">0</span></p>
+
+<canvas id="game" width="400" height="400"></canvas>
+
+<div id="controls">
+
+<button onclick="direction='UP'">⬆️</button>
+
+<br>
+
+<button onclick="direction='LEFT'">⬅️</button>
+<button onclick="direction='DOWN'">⬇️</button>
+<button onclick="direction='RIGHT'">➡️</button>
+
+</div>
+
+<script>
+
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let taille=20;
+
+let serpent=[{x:10,y:10}];
+let direction="RIGHT";
+
+let score=0;
+
+let nourriture={
+x:5,
+y:5
+};
+
+let obstacles=[
+{x:8,y:8},
+{x:9,y:8},
+{x:10,y:8},
+{x:11,y:8}
+];
+
+document.addEventListener("keydown",changerDirection);
+
+function changerDirection(e){
+
+if(e.key==="ArrowUp" && direction!=="DOWN") direction="UP";
+if(e.key==="ArrowDown" && direction!=="UP") direction="DOWN";
+if(e.key==="ArrowLeft" && direction!=="RIGHT") direction="LEFT";
+if(e.key==="ArrowRight" && direction!=="LEFT") direction="RIGHT";
+
+}
+
+function dessiner(){
+
+ctx.fillStyle="black";
+ctx.fillRect(0,0,400,400);
+
+ctx.fillStyle="lime";
+
+for(let s of serpent){
+
+ctx.fillRect(s.x*taille,s.y*taille,taille,taille);
+
+}
+
+ctx.fillStyle="red";
+
+ctx.fillRect(
+nourriture.x*taille,
+nourriture.y*taille,
+taille,
+taille
+);
+
+ctx.fillStyle="gray";
+
+for(let o of obstacles){
+
+ctx.fillRect(
+o.x*taille,
+o.y*taille,
+taille,
+taille
+);
+
+}
+
+}
+
+function collisionObstacle(tete){
+
+for(let o of obstacles){
+
+if(tete.x===o.x && tete.y===o.y){
+
+return true;
+
+}
+
+}
+
+return false;
+
+}
+
+function update(){
+
+let tete={...serpent[0]};
+
+if(direction==="RIGHT")tete.x++;
+if(direction==="LEFT")tete.x--;
+if(direction==="UP")tete.y--;
+if(direction==="DOWN")tete.y++;
+
+if(
+tete.x<0 || tete.x>=20 ||
+tete.y<0 || tete.y>=20 ||
+collisionObstacle(tete)
+){
+
+alert("Game Over");
+
+restart();
+
+return;
+
+}
+
+serpent.unshift(tete);
+
+if(tete.x===nourriture.x && tete.y===nourriture.y){
+
+score++;
+
+document.getElementById("score").innerText=score;
+
+nourriture={
+x:Math.floor(Math.random()*20),
+y:Math.floor(Math.random()*20)
+};
+
+}else{
+
+serpent.pop();
+
+}
+
+}
+
+function gameLoop(){
+
+update();
+dessiner();
+
+}
+
+setInterval(gameLoop,150);
+
+function restart(){
+
+serpent=[{x:10,y:10}];
+direction="RIGHT";
+score=0;
+
+document.getElementById("score").innerText=0;
+
+}
+
+</script>
+
+</body>
+
+</html>
